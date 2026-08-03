@@ -112,48 +112,8 @@ export async function fetchNearbyCafes(lat: number, lng: number, radiusMeters = 
           tags: tags.length > 0 ? tags : undefined,
           isOpenNow: isOpenNow !== null ? isOpenNow : undefined,
         } as Cafe
-
       })
       .filter((cafe): cafe is Cafe => cafe !== null)
-
-    // Enhance with reverse geocoding for cafes without addresses
-    // Prioritize cafes with partial addresses, then others
-    // Increase limit based on total cafes to ensure more addresses are fetched
-    const maxGeocodeLimit = Math.min(cafes.length, 30) // Fetch addresses for up to 30 cafes
-    
-    const cafesWithoutAddress = cafes
-      .map((cafe, index) => ({ 
-        cafe, 
-        index, 
-        hasPartialAddress: !!cafe.addressDetails?.street || !!cafe.addressDetails?.city 
-      }))
-      .filter(({ cafe }) => !cafe.address)
-      .sort((a, b) => {
-        // Prioritize cafes with partial address info
-        if (a.hasPartialAddress && !b.hasPartialAddress) return -1
-        if (!a.hasPartialAddress && b.hasPartialAddress) return 1
-        return a.index - b.index
-      })
-      .slice(0, maxGeocodeLimit)
-      .map(({ cafe }) => cafe)
-
-    // Process geocoding sequentially with rate limiting (1 req/sec for Nominatim)
-    // Process sequentially to respect rate limits properly
-    for (let i = 0; i < cafesWithoutAddress.length; i++) {
-      const cafe = cafesWithoutAddress[i]
-      // Add delay to respect Nominatim's 1 req/sec rate limit (except for first request)
-      if (i > 0) {
-        await new Promise((resolve) => setTimeout(resolve, 1000))
-      }
-      try {
-        const address = await reverseGeocode(cafe.lat, cafe.lng)
-        if (address) {
-          cafe.address = address
-        }
-      } catch (error) {
-        console.error(`Failed to geocode cafe ${cafe.id}:`, error)
-      }
-    }
 
     return cafes
   } catch (error) {
@@ -161,4 +121,5 @@ export async function fetchNearbyCafes(lat: number, lng: number, radiusMeters = 
     throw error
   }
 }
+
 

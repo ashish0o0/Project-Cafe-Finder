@@ -4,15 +4,7 @@ import L from 'leaflet'
 import type { Cafe } from '../types'
 import { DirectionsPanel } from './DirectionsPanel'
 import { useCafeDiscoveryStore } from '../state/cafeDiscoveryStore'
-
 import 'leaflet/dist/leaflet.css'
-
-delete (L.Icon.Default.prototype as any)._getIconUrl
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png',
-  iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png',
-  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
-})
 
 type MapInitializerProps = {
   userLocation: { lat: number; lng: number } | null
@@ -58,76 +50,65 @@ type CafeMapProps = {
   onCafeClick?: (cafe: Cafe) => void
 }
 
-const cafeIcon = L.icon({
-  iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png',
-  iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png',
-  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-})
+// Custom Crema Gold coffee cup marker pins
+const createCafeMarkerIcon = (isSelected: boolean) =>
+  L.divIcon({
+    className: 'cafe-marker-icon',
+    html: `
+      <div style="
+        width: ${isSelected ? '38px' : '32px'};
+        height: ${isSelected ? '38px' : '32px'};
+        border-radius: 50%;
+        background-color: ${isSelected ? '#221A15' : '#AD8027'};
+        border: 2px solid #FFFFFF;
+        box-shadow: 0 3px 8px rgba(34, 26, 21, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: ${isSelected ? '18px' : '15px'};
+        transition: all 150ms ease;
+      ">☕</div>
+    `,
+    iconSize: [isSelected ? 38 : 32, isSelected ? 38 : 32],
+    iconAnchor: [isSelected ? 19 : 16, isSelected ? 19 : 16],
+    popupAnchor: [0, isSelected ? -20 : -16],
+  })
 
-const selectedCafeIcon = L.icon({
-  iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png',
-  iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png',
-  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
-  iconSize: [30, 46],
-  iconAnchor: [15, 46],
-  popupAnchor: [1, -34],
-})
-
-// Custom user location icon - blue dot with translucent ring (created once for performance)
+// Custom user location pin
 const userIcon = L.divIcon({
   className: 'user-location-icon',
   html: `
     <div style="
       position: relative;
-      width: 40px;
-      height: 40px;
+      width: 36px;
+      height: 36px;
       display: flex;
       align-items: center;
       justify-content: center;
     ">
       <div style="
         position: absolute;
-        width: 40px;
-        height: 40px;
+        width: 36px;
+        height: 36px;
         border-radius: 50%;
-        background-color: rgba(59, 130, 246, 0.2);
-        border: 2px solid rgba(59, 130, 246, 0.3);
-        animation: pulse 2s infinite;
+        background-color: rgba(173, 128, 39, 0.2);
+        border: 2px solid rgba(173, 128, 39, 0.4);
       "></div>
       <div style="
         position: absolute;
-        width: 16px;
-        height: 16px;
+        width: 14px;
+        height: 14px;
         border-radius: 50%;
-        background-color: #3b82f6;
-        border: 2px solid #ffffff;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        background-color: #221A15;
+        border: 2px solid #FFFFFF;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
         z-index: 1;
       "></div>
     </div>
-    <style>
-      @keyframes pulse {
-        0% {
-          transform: scale(1);
-          opacity: 0.6;
-        }
-        50% {
-          transform: scale(1.2);
-          opacity: 0.3;
-        }
-        100% {
-          transform: scale(1);
-          opacity: 0.6;
-        }
-      }
-    </style>
   `,
-  iconSize: [40, 40],
-  iconAnchor: [20, 20],
-  popupAnchor: [0, -20],
+  iconSize: [36, 36],
+  iconAnchor: [18, 18],
+  popupAnchor: [0, -18],
 })
 
 type CafeMarkerProps = {
@@ -140,7 +121,7 @@ const CafeMarker = memo(function CafeMarker({ cafe, isSelected, onCafeClick }: C
   return (
     <Marker
       position={[cafe.lat, cafe.lng]}
-      icon={isSelected ? selectedCafeIcon : cafeIcon}
+      icon={createCafeMarkerIcon(isSelected)}
       eventHandlers={{
         click: () => {
           onCafeClick?.(cafe)
@@ -148,10 +129,10 @@ const CafeMarker = memo(function CafeMarker({ cafe, isSelected, onCafeClick }: C
       }}
     >
       <Popup>
-        <div>
-          <strong>{cafe.name}</strong>
-          {cafe.address && <p style={{ margin: '0.25rem 0', fontSize: '0.875rem' }}>{cafe.address}</p>}
-          {cafe.rating && <p style={{ margin: '0.25rem 0', fontSize: '0.875rem' }}>⭐ {cafe.rating}</p>}
+        <div style={{ fontFamily: 'var(--font-body)', padding: '0.25rem' }}>
+          <strong style={{ fontFamily: 'var(--font-heading)', fontSize: '1rem', color: '#221A15' }}>{cafe.name}</strong>
+          {cafe.address && <p style={{ margin: '0.25rem 0', fontSize: '0.8125rem', color: '#756D63' }}>📍 {cafe.address}</p>}
+          {cafe.rating && <p style={{ margin: '0.25rem 0 0 0', fontSize: '0.8125rem', fontWeight: 600, color: '#AD8027' }}>⭐ {cafe.rating.toFixed(1)}</p>}
         </div>
       </Popup>
     </Marker>
@@ -189,9 +170,10 @@ export const CafeMap = memo(function CafeMap({
       style={{ height: '100%', width: '100%' }}
       scrollWheelZoom={true}
     >
+      {/* CARTO Positron Muted Map Tiles */}
       <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+        url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
       />
       <MapInitializer userLocation={userLocation} />
       <FlyToCafe cafe={selectedCafe || null} />

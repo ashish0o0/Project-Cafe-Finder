@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 
 export type TransportationMode = 'walk' | 'bike' | 'car'
+export type SortOption = 'distance' | 'rating' | 'name'
 
 const FAVORITES_STORAGE_KEY = 'cafe_finder_favorites'
 
@@ -18,13 +19,14 @@ type CafeDiscoveryState = {
   showDirections: boolean
   directionsTo: { lat: number; lng: number } | null
   directionsAddress: string | null
-  directionsCafeStatus: boolean | undefined // isOpenNow status
+  directionsCafeStatus: boolean | undefined
   transportMode: TransportationMode
   favorites: string[]
   showFavoritesOnly: boolean
   openNowOnly: boolean
   wifiOnly: boolean
   outdoorSeatingOnly: boolean
+  sortBy: SortOption
 }
 
 type CafeDiscoveryActions = {
@@ -37,6 +39,8 @@ type CafeDiscoveryActions = {
   setOpenNowOnly: (openNow: boolean) => void
   setWifiOnly: (wifi: boolean) => void
   setOutdoorSeatingOnly: (outdoor: boolean) => void
+  setSortBy: (sort: SortOption) => void
+  resetFilters: () => void
 }
 
 type CafeDiscoveryStore = CafeDiscoveryState & CafeDiscoveryActions
@@ -53,6 +57,7 @@ export const useCafeDiscoveryStore = create<CafeDiscoveryStore>((set) => ({
   openNowOnly: false,
   wifiOnly: false,
   outdoorSeatingOnly: false,
+  sortBy: 'distance',
 
   selectCafe: (id) => set({ selectedCafeId: id }),
   showDirectionsTo: (lat, lng, address, isOpenNow) =>
@@ -86,6 +91,13 @@ export const useCafeDiscoveryStore = create<CafeDiscoveryStore>((set) => ({
   setOpenNowOnly: (openNow) => set({ openNowOnly: openNow }),
   setWifiOnly: (wifi) => set({ wifiOnly: wifi }),
   setOutdoorSeatingOnly: (outdoor) => set({ outdoorSeatingOnly: outdoor }),
+  setSortBy: (sort) => set({ sortBy: sort }),
+  resetFilters: () =>
+    set({
+      showFavoritesOnly: false,
+      openNowOnly: false,
+      wifiOnly: false,
+      outdoorSeatingOnly: false,
+      sortBy: 'distance',
+    }),
 }))
-
-

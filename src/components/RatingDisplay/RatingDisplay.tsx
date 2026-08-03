@@ -12,7 +12,7 @@ export const RatingDisplay = memo(function RatingDisplay({
   showNumber = true,
 }: RatingDisplayProps) {
   if (!rating) {
-    return <span style={{ color: '#9ca3af', fontSize: '0.875rem' }}>No rating</span>
+    return <span style={{ color: 'var(--color-muted)', fontSize: '0.8125rem', fontFamily: 'var(--font-body)' }}>No rating</span>
   }
 
   const fullStars = Math.floor(rating)
@@ -20,24 +20,24 @@ export const RatingDisplay = memo(function RatingDisplay({
   const emptyStars = maxRating - fullStars - (hasHalfStar ? 1 : 0)
 
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
       <div style={{ display: 'flex', gap: '0.125rem' }}>
         {Array.from({ length: fullStars }).map((_, i) => (
-          <span key={`full-${i}`} style={{ color: '#fbbf24', fontSize: '0.875rem' }}>
+          <span key={`full-${i}`} style={{ color: 'var(--color-crema)', fontSize: '0.875rem' }}>
             ★
           </span>
         ))}
         {hasHalfStar && (
-          <span style={{ color: '#fbbf24', fontSize: '0.875rem', opacity: 0.5 }}>★</span>
+          <span style={{ color: 'var(--color-crema)', fontSize: '0.875rem', opacity: 0.5 }}>★</span>
         )}
         {Array.from({ length: emptyStars }).map((_, i) => (
-          <span key={`empty-${i}`} style={{ color: '#d1d5db', fontSize: '0.875rem' }}>
+          <span key={`empty-${i}`} style={{ color: 'var(--color-border)', fontSize: '0.875rem' }}>
             ★
           </span>
         ))}
       </div>
       {showNumber && (
-        <span style={{ fontWeight: 500, fontSize: '0.875rem', color: '#374151' }}>
+        <span className="font-mono" style={{ fontWeight: 600, fontSize: '0.8125rem', color: 'var(--color-ink)' }}>
           {rating.toFixed(1)}
         </span>
       )}

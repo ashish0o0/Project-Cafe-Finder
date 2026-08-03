@@ -1,3 +1,27 @@
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;700&family=JetBrains+Mono:wght@400;500;600&family=Work+Sans:wght@400;500;600&display=swap');
+
+:root {
+  /* Supply Chain Color System */
+  --color-canvas: #F2F4EF;       /* Cool pale sage canvas */
+  --color-surface: #FFFFFF;      /* Pure white card/modal surface */
+  --color-border: #E1E4DC;       /* Muted hairline border */
+  --color-ink: #221A15;          /* Dark roasted bean ink */
+  --color-muted: #756D63;        /* Secondary text & resting icons */
+  --color-crema: #AD8027;        /* Crema gold primary accent */
+  --color-red: #B33A3A;          /* Closed status & active favorited heart */
+  --color-green: #3B8B5C;        /* Open status only */
+
+  /* Typography System */
+  --font-heading: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-body: 'Work Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* Radius Tokens */
+  --radius-card: 10px;
+  --radius-button: 8px;
+  --radius-pill: 9999px;
+}
+
 *,
 *::before,
 *::after {
@@ -10,67 +34,82 @@ body,
   margin: 0;
   padding: 0;
   height: 100%;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: var(--font-body);
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
 }
 
-body {
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Accessible Focus Rings */
+:focus-visible {
+  outline: 2px solid var(--color-crema);
+  outline-offset: 2px;
+}
+
+/* Custom Checkbox */
+.custom-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--color-border);
+  border-radius: 4px;
+  background-color: var(--color-surface);
+  cursor: pointer;
+  display: inline-grid;
+  place-content: center;
+  transition: all 150ms ease;
+  flex-shrink: 0;
+}
+
+.custom-checkbox:hover {
+  border-color: var(--color-crema);
+}
+
+.custom-checkbox:checked {
+  background-color: var(--color-crema);
+  border-color: var(--color-crema);
+}
+
+.custom-checkbox:checked::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
   background-color: #ffffff;
-  color: #111827;
 }
 
-.list-view-container {
-  flex: 1;
-  display: grid;
-  grid-template-columns: 280px 1fr;
-  overflow: hidden;
-  background: #f9fafb;
+/* Skeleton Loading Shimmer */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
 }
 
-.list-view-sidebar {
-  background: #ffffff;
-  border-right: 1px solid #e5e7eb;
-  overflow-y: auto;
-  padding: 1.5rem 0 1.5rem 1.5rem;
+.skeleton {
+  background: linear-gradient(90deg, #e1e4dc 25%, #f2f4ef 50%, #e1e4dc 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite ease-in-out;
+  border-radius: 4px;
 }
 
-.filter-panel-wrapper {
-  position: sticky;
-  top: 0;
+/* Motion Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
-
-.list-view-main {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  background: #ffffff;
-}
-
-.list-view-content {
-  flex: 1;
-  overflow-y: auto;
-  padding: 1.5rem 2rem 1.5rem 0;
-  background: #ffffff;
-}
-
-.loading-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 100%;
-  padding: 2rem 0;
-}
-
-.loading-header {
-  margin-bottom: 2rem;
-}
-
-.list-view-header {
-  padding: 1.5rem 0 2rem 0;
-  background: #ffffff;
-  text-align: center;
-  margin-bottom: 1rem;
-  transition: all 0.3s ease-in-out;
-}
-

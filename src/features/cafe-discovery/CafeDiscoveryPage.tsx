@@ -11,6 +11,7 @@ import { calculateDistance } from '../../utils/distance'
 import { SearchBar } from './components/SearchBar'
 import { CafeList } from './components/CafeList'
 import { FilterPanel } from './components/FilterPanel'
+import { CafeCardSkeleton } from './components/CafeCardSkeleton'
 import type { Cafe } from './types'
 import '../../styles/layout.css'
 import '../../styles/global.css'
@@ -34,7 +35,9 @@ export function CafeDiscoveryPage() {
     showFavoritesOnly, 
     openNowOnly, 
     wifiOnly, 
-    outdoorSeatingOnly 
+    outdoorSeatingOnly,
+    sortBy,
+    resetFilters,
   } = useCafeDiscoveryStore()
 
   const { cafes, isLoading: cafesLoading, error: cafesError } = useNearbyCafes({
@@ -56,7 +59,7 @@ export function CafeDiscoveryPage() {
   const filteredCafes = useMemo(() => {
     if (!location) return []
 
-    // Filter by distance (already calculated in cafesWithDistance)
+    // Filter by distance
     let result = cafesWithDistance.filter((cafe) => {
       return cafe.distance !== undefined && cafe.distance <= radiusMeters
     })
@@ -91,15 +94,31 @@ export function CafeDiscoveryPage() {
       result = result.filter((cafe) => cafe.hasOutdoorSeating === true)
     }
 
-    // Sort by distance (nearest first)
+    // Apply Sorting (distance, rating, name)
     return result.sort((a, b) => {
+      if (sortBy === 'rating') {
+        return (b.rating || 0) - (a.rating || 0)
+      }
+      if (sortBy === 'name') {
+        return a.name.localeCompare(b.name)
+      }
+      // Default: distance nearest first
       if (a.distance !== undefined && b.distance !== undefined) {
         return a.distance - b.distance
       }
       return 0
     })
-  }, [cafesWithDistance, radiusMeters, debouncedSearchQuery, showFavoritesOnly, favorites, openNowOnly, wifiOnly, outdoorSeatingOnly])
-
+  }, [
+    cafesWithDistance, 
+    radiusMeters, 
+    debouncedSearchQuery, 
+    showFavoritesOnly, 
+    favorites, 
+    openNowOnly, 
+    wifiOnly, 
+    outdoorSeatingOnly, 
+    sortBy
+  ])
 
   const selectedCafe = useMemo(() => {
     return filteredCafes.find((cafe) => cafe.id === selectedCafeId) || null
@@ -116,10 +135,7 @@ export function CafeDiscoveryPage() {
     setSearchQuery(value)
   }, [])
 
-  const handleSearch = useCallback(() => {
-    // Search is automatically handled by debouncedSearchQuery
-    // This handler is available for future explicit search functionality
-  }, [])
+  const handleSearch = useCallback(() => {}, [])
 
   const handleRadiusChange = useCallback((radius: number) => {
     setRadiusMeters(radius)
@@ -129,10 +145,12 @@ export function CafeDiscoveryPage() {
     return (
       <div className="app-container">
         <Header />
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%' }}>
-          <div style={{ textAlign: 'center' }}>
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%', backgroundColor: 'var(--color-canvas)' }}>
+          <div style={{ textAlign: 'center', padding: '2rem' }}>
             <LoadingSpinner size="large" />
-            <p style={{ marginTop: '1rem', color: '#6b7280' }}>📍 Getting your location...</p>
+            <p style={{ marginTop: '1rem', color: 'var(--color-muted)', fontFamily: 'var(--font-body)', fontWeight: 500 }}>
+              📍 Locating nearby cafés...
+            </p>
           </div>
         </div>
       </div>
@@ -143,24 +161,24 @@ export function CafeDiscoveryPage() {
     return (
       <div className="app-container">
         <Header />
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%' }}>
-          <div style={{ textAlign: 'center', padding: '2rem' }}>
-            <p style={{ color: '#ef4444', marginBottom: '1rem' }}>❌ {locationError}</p>
-            {locationError === 'Location permission denied' && (
-              <p style={{ color: '#6b7280', marginBottom: '1rem' }}>
-                Please enable location access to find nearby cafés.
-              </p>
-            )}
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%', backgroundColor: 'var(--color-canvas)' }}>
+          <div style={{ textAlign: 'center', padding: '2rem', maxWidth: '400px' }}>
+            <p style={{ color: 'var(--color-red)', marginBottom: '1rem', fontWeight: 600, fontSize: '1.1rem' }}>❌ {locationError}</p>
+            <p style={{ color: 'var(--color-muted)', marginBottom: '1.5rem', fontSize: '0.875rem' }}>
+              Please enable location access to find nearby cafés on the map.
+            </p>
             <button
               onClick={refetchLocation}
               style={{
                 padding: '0.75rem 1.5rem',
-                borderRadius: '0.5rem',
-                border: '1px solid #4b5563',
-                backgroundColor: '#3b2f2f',
+                borderRadius: 'var(--radius-button)',
+                border: 'none',
+                backgroundColor: 'var(--color-crema)',
                 color: '#ffffff',
                 cursor: 'pointer',
                 fontSize: '0.875rem',
+                fontWeight: 600,
+                boxShadow: '0 2px 6px rgba(173, 128, 39, 0.3)',
               }}
             >
               Try Again
@@ -175,19 +193,31 @@ export function CafeDiscoveryPage() {
     <div className="app-container">
       <Header>
         <SearchBar value={searchQuery} onChange={handleSearchChange} onSearch={handleSearch} />
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+        
+        {/* Segmented List/Map Toggle */}
+        <div
+          style={{
+            display: 'flex',
+            backgroundColor: 'rgba(255, 255, 255, 0.1)',
+            padding: '3px',
+            borderRadius: '9999px',
+            border: '1px solid rgba(225, 228, 220, 0.25)',
+            gap: '2px',
+          }}
+        >
           <button
             onClick={() => setViewMode('list')}
             style={{
-              padding: '0.5rem 1rem',
-              backgroundColor: viewMode === 'list' ? '#ffffff' : 'transparent',
-              color: viewMode === 'list' ? '#3b2f2f' : '#ffffff',
-              border: '1px solid #ffffff',
-              borderRadius: '0.375rem',
+              padding: '0.4rem 1rem',
+              backgroundColor: viewMode === 'list' ? 'var(--color-crema)' : 'transparent',
+              color: '#FFFFFF',
+              border: 'none',
+              borderRadius: '9999px',
               cursor: 'pointer',
-              fontSize: '0.875rem',
-              fontWeight: 500,
-              transition: 'all 0.2s',
+              fontSize: '0.8125rem',
+              fontWeight: viewMode === 'list' ? 600 : 500,
+              fontFamily: 'var(--font-body)',
+              transition: 'all 150ms ease',
             }}
           >
             📋 List
@@ -195,21 +225,23 @@ export function CafeDiscoveryPage() {
           <button
             onClick={() => setViewMode('map')}
             style={{
-              padding: '0.5rem 1rem',
-              backgroundColor: viewMode === 'map' ? '#ffffff' : 'transparent',
-              color: viewMode === 'map' ? '#3b2f2f' : '#ffffff',
-              border: '1px solid #ffffff',
-              borderRadius: '0.375rem',
+              padding: '0.4rem 1rem',
+              backgroundColor: viewMode === 'map' ? 'var(--color-crema)' : 'transparent',
+              color: '#FFFFFF',
+              border: 'none',
+              borderRadius: '9999px',
               cursor: 'pointer',
-              fontSize: '0.875rem',
-              fontWeight: 500,
-              transition: 'all 0.2s',
+              fontSize: '0.8125rem',
+              fontWeight: viewMode === 'map' ? 600 : 500,
+              fontFamily: 'var(--font-body)',
+              transition: 'all 150ms ease',
             }}
           >
             🗺️ Map
           </button>
         </div>
       </Header>
+
       {viewMode === 'list' ? (
         <div className="list-view-container">
           <div className="list-view-sidebar">
@@ -220,82 +252,86 @@ export function CafeDiscoveryPage() {
           <div className="list-view-main">
             <div className="list-view-content">
               {cafesLoading ? (
-                <div className="loading-container">
-                  <div className="list-view-header loading-header">
-                    <div>
-                      <h2 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 600, color: '#111827' }}>
-                        Cafés Near You
-                      </h2>
-                      <p style={{ margin: '0.25rem 0 0 0', fontSize: '0.875rem', color: '#6b7280' }}>
-                        Finding places...
-                      </p>
-                    </div>
+                <div>
+                  <div style={{ marginBottom: '1.5rem' }}>
+                    <div className="skeleton" style={{ width: '200px', height: '28px', marginBottom: '0.5rem' }} />
+                    <div className="skeleton" style={{ width: '140px', height: '18px' }} />
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '2rem 0' }}>
-                    <LoadingSpinner size="large" />
-                  </div>
+                  <CafeCardSkeleton viewMode="list" />
+                  <CafeCardSkeleton viewMode="list" />
+                  <CafeCardSkeleton viewMode="list" />
                 </div>
               ) : cafesError ? (
-                <div style={{ padding: '2rem', textAlign: 'center', color: '#ef4444', fontSize: '0.875rem' }}>
-                  Error loading cafés: {cafesError instanceof Error ? cafesError.message : 'Unknown error'}
+                <div style={{ textAlign: 'center', padding: '3rem 1rem' }}>
+                  <p style={{ color: 'var(--color-red)', fontWeight: 600 }}>Error loading cafés: {cafesError}</p>
                 </div>
               ) : filteredCafes.length === 0 ? (
-                <div style={{ padding: '4rem', textAlign: 'center' }}>
-                  <p style={{ margin: 0, color: '#111827', fontSize: '1rem', fontWeight: 700 }}>
-                    No cafés found. Try adjusting your search or filters.
+                <div style={{ textAlign: 'center', padding: '4rem 1rem', backgroundColor: 'var(--color-surface)', borderRadius: 'var(--radius-card)', border: '1px solid var(--color-border)' }}>
+                  <span style={{ fontSize: '3rem', display: 'block', marginBottom: '1rem' }}>☕</span>
+                  <h3 style={{ margin: '0 0 0.5rem 0', fontFamily: 'var(--font-heading)', color: 'var(--color-ink)' }}>No Cafés Found</h3>
+                  <p style={{ margin: '0 0 1.5rem 0', color: 'var(--color-muted)', fontSize: '0.875rem' }}>
+                    Try expanding your search radius or clearing filter options.
                   </p>
+                  <button
+                    onClick={resetFilters}
+                    style={{
+                      padding: '0.625rem 1.25rem',
+                      borderRadius: 'var(--radius-button)',
+                      border: 'none',
+                      backgroundColor: 'var(--color-crema)',
+                      color: '#ffffff',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Clear Filters
+                  </button>
                 </div>
               ) : (
-                <>
-                  <div className="list-view-header">
+                <div>
+                  <div style={{ marginBottom: '1.25rem', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
                     <div>
-                      <h2 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 600, color: '#111827' }}>
-                        Cafés Near You
+                      <h2 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 700, fontFamily: 'var(--font-heading)', color: 'var(--color-ink)' }}>
+                        Nearby Cafés
                       </h2>
-                      <p style={{ margin: '0.25rem 0 0 0', fontSize: '0.875rem', color: '#6b7280' }}>
-                        {filteredCafes.length}+ places
+                      <p style={{ margin: '0.25rem 0 0 0', fontSize: '0.875rem', color: 'var(--color-muted)' }}>
+                        Found <span className="font-mono" style={{ fontWeight: 600, color: 'var(--color-crema)' }}>{filteredCafes.length}</span> spots within {(radiusMeters / 1000).toFixed(1)} km
                       </p>
                     </div>
                   </div>
                   <CafeList
                     cafes={filteredCafes}
-                    selectedCafeId={selectedCafeId}
                     onCafeClick={handleCafeClick}
+                    selectedCafeId={selectedCafeId}
                     userLocation={location}
                     viewMode="list"
                   />
-                </>
+                </div>
               )}
             </div>
           </div>
         </div>
       ) : (
         <div className="content">
-          <Sidebar>
-            <FilterPanel radius={radiusMeters} onRadiusChange={handleRadiusChange} />
-            <div style={{ marginTop: '1rem' }}>
-              <h3 style={{ margin: '0 0 1rem 0', fontSize: '1rem', fontWeight: 600, color: '#111827' }}>
-                Nearby Cafés {filteredCafes.length > 0 && `(${filteredCafes.length})`}
-              </h3>
-              {cafesLoading ? (
-                <LoadingSpinner size="medium" />
-              ) : cafesError ? (
-                <div style={{ padding: '1rem', color: '#ef4444', fontSize: '0.875rem' }}>
-                  Error loading cafés: {cafesError instanceof Error ? cafesError.message : 'Unknown error'}
-                </div>
-              ) : (
-                <CafeList
-                  cafes={filteredCafes}
-                  selectedCafeId={selectedCafeId}
-                  onCafeClick={handleCafeClick}
-                  userLocation={location}
-                  viewMode="sidebar"
-                />
-              )}
-            </div>
-          </Sidebar>
+          <div className="sidebar">
+            <FilterPanel radius={radiusMeters} onRadiusChange={handleRadiusChange} showSlider={true} />
+            {cafesLoading ? (
+              <>
+                <CafeCardSkeleton viewMode="sidebar" />
+                <CafeCardSkeleton viewMode="sidebar" />
+              </>
+            ) : (
+              <CafeList
+                cafes={filteredCafes}
+                onCafeClick={handleCafeClick}
+                selectedCafeId={selectedCafeId}
+                userLocation={location}
+                viewMode="sidebar"
+              />
+            )}
+          </div>
           <MapView>
-            <Suspense fallback={<LoadingSpinner size="large" />}>
+            <Suspense fallback={<LoadingSpinner />}>
               <CafeMap
                 userLocation={location}
                 cafes={filteredCafes}
@@ -310,5 +346,3 @@ export function CafeDiscoveryPage() {
     </div>
   )
 }
-
-

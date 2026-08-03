@@ -26,43 +26,47 @@ export const DirectionsButton = memo(function DirectionsButton({
     if (isActive) {
       hideDirections()
     } else if (userLocation) {
-      const address = cafe?.address || cafe?.addressDetails 
+      const address = cafe?.address || (cafe?.addressDetails 
         ? `${cafe.addressDetails?.street || ''}${cafe.addressDetails?.street && cafe.addressDetails?.city ? ', ' : ''}${cafe.addressDetails?.city || ''}`.trim() || cafe.address || null
-        : null
+        : null)
       showDirectionsTo(lat, lng, address, cafe?.isOpenNow)
     }
   }
 
   return (
-    <div style={{ marginTop: '0.75rem' }}>
-      <button
-        onClick={handleClick}
-        style={{
-          padding: '0.5rem 1rem',
-          backgroundColor: isActive ? '#ef4444' : '#3b2f2f',
-          color: '#ffffff',
-          borderRadius: '0.375rem',
-          border: 'none',
-          fontSize: '0.875rem',
-          fontWeight: 500,
-          cursor: 'pointer',
-          transition: 'background-color 0.2s',
-        }}
-        onMouseEnter={(e) => {
-          if (!isActive) {
-            e.currentTarget.style.backgroundColor = '#4a3a3a'
-          }
-        }}
-        onMouseLeave={(e) => {
-          if (!isActive) {
-            e.currentTarget.style.backgroundColor = '#3b2f2f'
-          }
-        }}
-        disabled={!userLocation}
-      >
-        {isActive ? '✕ Hide Directions' : '🧭 Get Directions'}
-      </button>
-
-    </div>
+    <button
+      onClick={handleClick}
+      disabled={!userLocation}
+      style={{
+        minHeight: '40px',
+        padding: '0.5rem 1rem',
+        backgroundColor: isActive ? 'transparent' : 'var(--color-crema)',
+        color: isActive ? 'var(--color-ink)' : '#FFFFFF',
+        borderRadius: 'var(--radius-button)',
+        border: isActive ? '1.5px solid var(--color-border)' : 'none',
+        fontSize: '0.875rem',
+        fontWeight: 600,
+        fontFamily: 'var(--font-body)',
+        cursor: userLocation ? 'pointer' : 'not-allowed',
+        opacity: userLocation ? 1 : 0.6,
+        transition: 'all 150ms ease',
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: '0.375rem',
+        boxShadow: isActive ? 'none' : '0 2px 4px rgba(173, 128, 39, 0.2)',
+      }}
+    >
+      {isActive ? (
+        <>
+          <span style={{ color: 'var(--color-red)', fontWeight: 700 }}>✕</span>
+          <span>Hide Directions</span>
+        </>
+      ) : (
+        <>
+          <span style={{ fontSize: '1rem' }}>🧭</span>
+          <span>Get Directions</span>
+        </>
+      )}
+    </button>
   )
 })

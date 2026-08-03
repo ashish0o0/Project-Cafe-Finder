@@ -13,13 +13,26 @@ type CafeCardProps = {
   viewMode?: 'list' | 'sidebar'
 }
 
+const CAFE_IMAGES = [
+  'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=600&q=80',
+  'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=600&q=80',
+  'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=600&q=80',
+  'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=600&q=80',
+  'https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=600&q=80',
+  'https://images.unsplash.com/photo-1517256064527-09c73fc73e38?auto=format&fit=crop&w=600&q=80',
+  'https://images.unsplash.com/photo-1559925393-8be0ec4767c8?auto=format&fit=crop&w=600&q=80',
+]
+
+const SVG_FALLBACK = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%233b2f2f'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23fbbf24' font-size='28' font-family='sans-serif'%3E☕ Café%3C/text%3E%3C/svg%3E"
+
 export const CafeCard = memo(function CafeCard({ cafe, onClick, isSelected, userLocation, viewMode = 'sidebar' }: CafeCardProps) {
   const isListView = viewMode === 'list'
   const { favorites, toggleFavorite } = useCafeDiscoveryStore()
   const isFav = favorites.includes(cafe.id)
   
-  // Generate placeholder image URL based on cafe name (for demo purposes)
-  const imageUrl = `https://via.placeholder.com/${isListView ? '200x200' : '120x120'}/e5e7eb/9ca3af?text=${encodeURIComponent(cafe.name.charAt(0))}`
+  // Pick a deterministic, vibrant photo based on cafe ID
+  const charCodeSum = cafe.id.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0)
+  const imageUrl = CAFE_IMAGES[charCodeSum % CAFE_IMAGES.length]
 
   const handleFavoriteClick = (e: React.MouseEvent) => {
     e.stopPropagation()
@@ -61,6 +74,10 @@ export const CafeCard = memo(function CafeCard({ cafe, onClick, isSelected, user
         <img
           src={imageUrl}
           alt={cafe.name}
+          onError={(e) => {
+            e.currentTarget.onerror = null
+            e.currentTarget.src = SVG_FALLBACK
+          }}
           style={{
             width: '240px',
             height: '180px',
@@ -69,6 +86,7 @@ export const CafeCard = memo(function CafeCard({ cafe, onClick, isSelected, user
             flexShrink: 0,
           }}
         />
+
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <h3

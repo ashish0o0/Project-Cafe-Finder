@@ -92,6 +92,9 @@ export async function fetchNearbyCafes(lat: number, lng: number, radiusMeters = 
         const openingHours = element.tags?.['opening_hours']
         const isOpenNow = parseOpeningHours(openingHours)
 
+        const hasWifi = element.tags?.wifi === 'yes' || element.tags?.wifi === 'free' || element.tags?.internet_access === 'wlan'
+        const hasOutdoorSeating = element.tags?.['outdoor_seating'] === 'yes'
+
         return {
           id: `osm-${element.id}`,
           name,
@@ -103,9 +106,13 @@ export async function fetchNearbyCafes(lat: number, lng: number, radiusMeters = 
           },
           lat: elementLat,
           lng: elementLng,
+          hasWifi,
+          hasOutdoorSeating,
+          openingHours,
           tags: tags.length > 0 ? tags : undefined,
           isOpenNow: isOpenNow !== null ? isOpenNow : undefined,
         } as Cafe
+
       })
       .filter((cafe): cafe is Cafe => cafe !== null)
 
